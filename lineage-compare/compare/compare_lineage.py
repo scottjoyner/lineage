@@ -78,6 +78,10 @@ def bounded_path_count(adj: Dict[str, Set[str]], src: str, sinks: Set[str], max_
         ways = next_ways
     return total
 
+def path_counts_equal(a: int | None, b: int | None) -> bool:
+    return a is not None and b is not None and a == b
+
+
 # ---------------- Backend accessors ----------------
 def neo4j_get_edges(driver: Driver, src: str, max_depth: int) -> Dict[str, Set[str]]:
     q = """
@@ -217,7 +221,7 @@ def main() -> None:
             "eq_sinks": n_sinks == t_sinks,
             "eq_reachable": n_reach == t_reach,
             "eq_max_depth": n_maxh == t_maxh,
-            "eq_path_count": (n_paths == t_paths) or (n_paths is None and t_paths is None),
+            "eq_path_count": path_counts_equal(n_paths, t_paths),
             "neo4j_sinks": len(n_sinks), "tigergraph_sinks": len(t_sinks),
             "neo4j_reachable": len(n_reach), "tigergraph_reachable": len(t_reach),
             "neo4j_max_depth": n_maxh, "tigergraph_max_depth": t_maxh,
