@@ -18,6 +18,8 @@ from publish import build_publisher_from_env, Artifact, PublishError
 
 # ---------------- Graph algorithms ----------------
 def bfs_metrics(adj: Dict[str, Set[str]], src: str, max_depth: int) -> Tuple[Set[str], Dict[str,int], int]:
+    if type(max_depth) is not int or max_depth < 0:
+        raise ValueError("max_depth must be a nonnegative integer")
     dist: Dict[str,int] = {src: 0}
     q: deque[str] = deque([src])
     while q:
