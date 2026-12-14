@@ -56,17 +56,27 @@ def detect_cycle(adj_subset: Dict[str, Iterable[str]]) -> bool:
     return count != len(nodes)
 
 def bounded_path_count(adj: Dict[str, Set[str]], src: str, sinks: Set[str], max_depth: int) -> int | None:
+    """Count paths of at most max_depth edges; return None for observed cycles."""
     reach, dist, _ = bfs_metrics(adj, src, max_depth)
     nodes = {src} | reach
-    sub = {u: [v for v in adj.get(u, ()) if v in nodes and dist.get(u, math.inf) < dist.get(v, math.inf) <= max_depth] for u in nodes}
+    sub = {u: {v for v in adj.get(u, ()) if v in nodes}
+           for u in nodes if dist[u] < max_depth}
     if detect_cycle(sub):
         return None
-    topo = sorted(nodes, key=lambda x: dist.get(x, 0))
-    ways = defaultdict(int); ways[src] = 1
-    for u in topo:
-        for v in sub.get(u, ()):
-            ways[v] += ways[u]
-    return int(sum(ways[s] for s in sinks if s in ways))
+    ways = {src: 1}
+    total = int(src in sinks)
+    # A layer-by-layer DP counts all path lengths, not just shortest paths.
+    # An acyclic graph cannot contain paths with more than |V|-1 edges.
+    for _ in range(min(max_depth, len(nodes) - 1)):
+        next_ways = defaultdict(int)
+        for u, count in ways.items():
+            for v in sub.get(u, ()):
+                next_ways[v] += count
+        if not next_ways:
+            break
+        total += sum(next_ways.get(v, 0) for v in sinks)
+        ways = next_ways
+    return total
 
 # ---------------- Backend accessors ----------------
 def neo4j_get_edges(driver: Driver, src: str, max_depth: int) -> Dict[str, Set[str]]:
