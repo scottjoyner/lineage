@@ -35,6 +35,7 @@ def bfs_metrics(adj: Dict[str, Set[str]], src: str, max_depth: int) -> Tuple[Set
     return reachable, dist, max_hops
 
 def detect_cycle(adj_subset: Dict[str, Iterable[str]]) -> bool:
+    adj_subset = {u: tuple(nbrs) for u, nbrs in adj_subset.items()}
     indeg = defaultdict(int)
     nodes: Set[str] = set()
     for u, nbrs in adj_subset.items():
